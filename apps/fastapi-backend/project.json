@@ -1,0 +1,51 @@
+{
+  "name": "fastapi-backend",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "sourceRoot": "apps/fastapi-backend/app",
+  "targets": {
+    "serve": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "poetry run uvicorn app.main:app --reload --host 0.0.0.0 --port 8000",
+        "cwd": "apps/fastapi-backend"
+      }
+    },
+    "install": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "poetry install",
+        "cwd": "apps/fastapi-backend"
+      }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "poetry run pytest",
+        "cwd": "apps/fastapi-backend"
+      }
+    },
+    "lint": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "poetry run ruff check .",
+        "cwd": "apps/fastapi-backend"
+      }
+    },
+    "format": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "poetry run black . && poetry run isort .",
+        "cwd": "apps/fastapi-backend"
+      }
+    },
+    "docker-build": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "docker build -t fastapi-backend -f Dockerfile .",
+        "cwd": "apps/fastapi-backend"
+      }
+    }
+  },
+  "tags": ["type:app", "lang:python", "framework:fastapi"]
+}

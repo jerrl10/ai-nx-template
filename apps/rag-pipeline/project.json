@@ -1,0 +1,65 @@
+{
+  "name": "rag-pipeline",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "sourceRoot": "apps/rag-pipeline",
+  "targets": {
+    "airflow-init": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "poetry run airflow db init",
+        "cwd": "apps/rag-pipeline"
+      }
+    },
+    "airflow-webserver": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "poetry run airflow webserver --port 8080",
+        "cwd": "apps/rag-pipeline"
+      }
+    },
+    "airflow-scheduler": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "poetry run airflow scheduler",
+        "cwd": "apps/rag-pipeline"
+      }
+    },
+    "install": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "poetry install",
+        "cwd": "apps/rag-pipeline"
+      }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "poetry run pytest",
+        "cwd": "apps/rag-pipeline"
+      }
+    },
+    "lint": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "poetry run ruff check .",
+        "cwd": "apps/rag-pipeline"
+      }
+    },
+    "format": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "poetry run black . && poetry run isort .",
+        "cwd": "apps/rag-pipeline"
+      }
+    },
+    "docker-build": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "docker build -t rag-pipeline -f Dockerfile .",
+        "cwd": "apps/rag-pipeline"
+      }
+    }
+  },
+  "tags": ["type:app", "lang:python", "framework:airflow"]
+}

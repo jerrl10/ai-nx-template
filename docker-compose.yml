@@ -1,0 +1,119 @@
+version: '3.8'
+
+services:
+  # Next.js Frontend
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_API_URL=http://fastapi-backend:8000
+    depends_on:
+      - fastapi-backend
+    volumes:
+      - ./apps/web:/app/apps/web
+      - /app/node_modules
+      - /app/apps/web/node_modules
+
+  # FastAPI Backend
+  fastapi-backend:
+    build:
+      context: apps/fastapi-backend
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    env_file:
+      - apps/fastapi-backend/.env
+    volumes:
+      - ./apps/fastapi-backend/app:/app/app
+    depends_on:
+      - postgres
+      - redis
+
+  # PostgreSQL Database
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=ai_app
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  # Redis for caching
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+
+  # Airflow PostgreSQL
+  airflow-postgres:
+    image: postgres:13
+    environment:
+      - POSTGRES_USER=airflow
+      - POSTGRES_PASSWORD=airflow
+      - POSTGRES_DB=airflow
+    volumes:
+      - airflow_postgres_data:/var/lib/postgresql/data
+
+  # Airflow Webserver
+  airflow-webserver:
+    build:
+      context: apps/rag-pipeline
+      dockerfile: Dockerfile
+    command: webserver
+    ports:
+      - "8080:8080"
+    env_file:
+      - apps/rag-pipeline/.env
+    environment:
+      - AIRFLOW__CORE__SQL_ALCHEMY_CONN=postgresql+psycopg2://airflow:airflow@airflow-postgres:5432/airflow
+    depends_on:
+      - airflow-postgres
+      - redis
+    volumes:
+      - ./apps/rag-pipeline/dags:/opt/airflow/dags
+      - ./apps/rag-pipeline/plugins:/opt/airflow/plugins
+      - airflow_logs:/opt/airflow/logs
+
+  # Airflow Scheduler
+  airflow-scheduler:
+    build:
+      context: apps/rag-pipeline
+      dockerfile: Dockerfile
+    command: scheduler
+    env_file:
+      - apps/rag-pipeline/.env
+    environment:
+      - AIRFLOW__CORE__SQL_ALCHEMY_CONN=postgresql+psycopg2://airflow:airflow@airflow-postgres:5432/airflow
+    depends_on:
+      - airflow-postgres
+      - redis
+    volumes:
+      - ./apps/rag-pipeline/dags:/opt/airflow/dags
+      - ./apps/rag-pipeline/plugins:/opt/airflow/plugins
+      - airflow_logs:/opt/airflow/logs
+
+  # ChromaDB for vector storage
+  chromadb:
+    image: chromadb/chroma:latest
+    ports:
+      - "8001:8000"
+    volumes:
+      - chromadb_data:/chroma/chroma
+    environment:
+      - IS_PERSISTENT=TRUE
+      - ANONYMIZED_TELEMETRY=FALSE
+
+volumes:
+  postgres_data:
+  redis_data:
+  airflow_postgres_data:
+  airflow_logs:
+  chromadb_data:

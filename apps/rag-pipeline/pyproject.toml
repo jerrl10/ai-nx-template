@@ -1,0 +1,28 @@
+[tool.poetry]
+name = "rag-pipeline"
+version = "0.1.0"
+description = "Airflow-based RAG pipeline"
+authors = ["Your Name <your.email@example.com>"]
+readme = "README.md"
+
+[tool.poetry.dependencies]
+python = "^3.11"
+apache-airflow = "^2.10.4"
+langchain = "^0.3.13"
+langchain-openai = "^0.2.14"
+langchain-community = "^0.3.13"
+chromadb = "^0.5.23"
+sentence-transformers = "^3.3.1"
+pypdf2 = "^3.0.1"
+python-dotenv = "^1.0.1"
+
+[tool.poetry.group.dev.dependencies]
+pytest = "^8.3.4"
+black = "^24.10.0"
+isort = "^5.13.2"
+mypy = "^1.14.0"
+ruff = "^0.8.4"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
